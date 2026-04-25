@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Business Money Manager — Car Workshop</title>
+    <meta name="description" content="Track income, expenses, payroll and profit & loss for your car workshop business.">
+    <link rel="stylesheet" href="css/styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="container">
+
+    <!-- Header -->
+    <header class="app-header">
+        <div>
+            <h1>🔧 Business Money Manager</h1>
+            <p class="subtitle">Car Workshop Financial Tracker</p>
+        </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="dashboard"  role="tab">📊 Dashboard</button>
+        <button class="tab-btn" data-tab="income"    role="tab">💰 Income</button>
+        <button class="tab-btn" data-tab="expenses"  role="tab">💸 Expenses</button>
+        <button class="tab-btn" data-tab="employees" role="tab">👷 Employees</button>
+        <button class="tab-btn" data-tab="pnl"       role="tab">📈 P&amp;L Report</button>
+        <button class="tab-btn" data-tab="settings"  role="tab">⚙️ Settings</button>
+    </nav>
+
+    <!-- ===================== DASHBOARD ===================== -->
+    <section id="dashboard-view" class="tab-content active" role="tabpanel">
+
+        <!-- Month Selector -->
+        <div class="month-selector">
+            <button class="btn-icon" id="prev-month" title="Previous Month">&#8592;</button>
+            <h2 id="current-month-display" data-month="">April 2026</h2>
+            <button class="btn-icon" id="next-month" title="Next Month">&#8594;</button>
+        </div>
+
+        <!-- KPI Cards -->
+        <div class="kpi-grid">
+            <div class="kpi-card kpi-income">
+                <div class="kpi-label">💰 Total Income</div>
+                <div class="kpi-value" id="kpi-income">₹ 0.00</div>
+            </div>
+            <div class="kpi-card kpi-expense">
+                <div class="kpi-label">💸 Total Expenses</div>
+                <div class="kpi-value" id="kpi-expenses">₹ 0.00</div>
+            </div>
+            <div class="kpi-card" id="kpi-pnl-card">
+                <div class="kpi-label">📈 Net Profit / Loss</div>
+                <div class="kpi-value" id="kpi-pnl">₹ 0.00</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">📉 Profit Margin</div>
+                <div class="kpi-value" id="kpi-margin">0%</div>
+            </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="charts-grid">
+            <div class="chart-card">
+                <h4>Income vs Expenses — This Month</h4>
+                <canvas id="income-vs-expenses-chart"></canvas>
+            </div>
+            <div class="chart-card">
+                <h4>Profit Trend — Last 6 Months</h4>
+                <canvas id="profit-trend-chart"></canvas>
+            </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="recent-grid">
+            <div class="recent-list-card">
+                <h4>💰 Recent Income</h4>
+                <ul class="recent-list" id="recent-income-list">
+                    <li class="no-data-li">No income this month</li>
+                </ul>
+            </div>
+            <div class="recent-list-card">
+                <h4>💸 Recent Expenses</h4>
+                <ul class="recent-list" id="recent-expense-list">
+                    <li class="no-data-li">No expenses this month</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================== INCOME ===================== -->
+    <section id="income-view" class="tab-content" role="tabpanel">
+
+        <div class="month-selector">
+            <button class="btn-icon" id="prev-month" title="Previous Month">&#8592;</button>
+            <h2 id="current-month-display" data-month="">April 2026</h2>
+            <button class="btn-icon" id="next-month" title="Next Month">&#8594;</button>
+        </div>
+
+        <!-- Add Income Form -->
+        <div class="card" id="income-form-container">
+            <h3>➕ Add Income Entry</h3>
+            <form id="income-form" novalidate>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="income-date">Date *</label>
+                        <input type="date" id="income-date" required>
+                        <span class="error-message" id="income-date-error"></span>
+                    </div>
+                    <div class="form-group">
+                        <label for="income-service-type">Service Type *</label>
+                        <select id="income-service-type" required>
+                            <option value="">Select Service Type</option>
+                        </select>
+                        <span class="error-message" id="income-type-error"></span>
+                    </div>
+                    <div class="form-group">
+                        <label for="income-amount">Amount (₹) *</label>
+                        <input type="number" id="income-amount" step="0.01" min="0.01" placeholder="0.00" required>
+                        <span class="error-message" id="income-amount-error"></span>
+                    </div>
+                    <div class="form-group">
+                        <label for="income-customer">Customer Name</label>
+                        <input type="text" id="income-customer" placeholder="Optional">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="income-description">Description</label>
+                    <input type="text" id="income-description" maxlength="200" placeholder="Optional description">
+                </div>
+                <input type="hidden" id="income-id">
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-income" id="income-submit-btn">Add Income</button>
+                    <button type="button" class="btn btn-secondary" id="income-cancel-btn" style="display:none;">Cancel</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Income Table -->
+        <div class="card">
+            <h3>💰 Income Entries</h3>
+            <div class="table-container">
+                <table id="income-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Service Type</th>
+                            <th>Customer</th>
+                            <th>Amount</th>
+                            <th>Description</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="income-table-body">
+                        <tr class="no-data"><td colspan="6">No income recorded for this month</td></tr>
+                    </tbody>
+                    <tfoot class="total-footer">
+                        <tr>
+                            <td colspan="3"><strong>Monthly Income Total:</strong></td>
+                            <td colspan="3"><strong class="income-amount" id="income-monthly-total">₹ 0.00</strong></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================== EXPENSES ===================== -->
+    <section id="expenses-view" class="tab-content" role="tabpanel">
+
+        <div class="month-selector">
+            <button class="btn-icon" id="prev-month" title="Previous Month">&#8592;</button>
+            <h2 id="current-month-display" data-month="">April 2026</h2>
+            <button class="btn-icon" id="next-month" title="Next Month">&#8594;</button>
+        </div>
+
+        <!-- Add Expense Form -->
+        <div class="card" id="expense-form-container">
+            <h3>➕ Add Expense Entry</h3>
+            <form id="expense-form" novalidate>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="expense-date">Date *</label>
+                        <input type="date" id="expense-date" required>
+                        <span class="error-message" id="expense-date-error"></span>
+                    </div>
+                    <div class="form-group">
+                        <label for="expense-category">Category *</label>
+                        <select id="expense-category" required>
+                            <option value="">Select Category</option>
+                        </select>
+                        <span class="error-message" id="expense-cat-error"></span>
+                    </div>
+                    <div class="form-group">
+                        <label for="expense-amount">Amount (₹) *</label>
+                        <input type="number" id="expense-amount" step="0.01" min="0.01" placeholder="0.00" required>
+                        <span class="error-message" id="expense-amount-error"></span>
+                    </div>
+                    <div class="form-group">
+                        <label for="expense-vendor">Vendor / Supplier</label>
+                        <input type="text" id="expense-vendor" placeholder="Optional">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="expense-description">Description</label>
+                    <input type="text" id="expense-description" maxlength="200" placeholder="Optional description">
+                </div>
+                <input type="hidden" id="expense-id">
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-danger" id="expense-submit-btn">Add Expense</button>
+                    <button type="button" class="btn btn-secondary" id="expense-cancel-btn" style="display:none;">Cancel</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Expense Table -->
+        <div class="card">
+            <h3>💸 Expense Entries</h3>
+            <div class="table-container">
+                <table id="expense-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Category</th>
+                            <th>Vendor</th>
+                            <th>Amount</th>
+                            <th>Description</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="expense-table-body">
+                        <tr class="no-data"><td colspan="6">No expenses recorded for this month</td></tr>
+                    </tbody>
+                    <tfoot class="total-footer">
+                        <tr>
+                            <td colspan="3"><strong>Monthly Expense Total:</strong></td>
+                            <td colspan="3"><strong class="expense-amount" id="expense-monthly-total">₹ 0.00</strong></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================== EMPLOYEES ===================== -->
+    <section id="employees-view" class="tab-content" role="tabpanel">
+
+        <!-- Add Employee Form -->
+        <div class="card" id="employee-form-container">
+            <h3>➕ Add Employee</h3>
+            <form id="employee-form" novalidate>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="employee-name">Full Name *</label>
+                        <input type="text" id="employee-name" placeholder="Employee name" required>
+                        <span class="error-message" id="employee-name-error"></span>
+                    </div>
+                    <div class="form-group">
+                        <label for="employee-role">Role *</label>
+                        <select id="employee-role" required>
+                            <option value="">Select Role</option>
+                        </select>
+                        <span class="error-message" id="employee-role-error"></span>
+                    </div>
+                    <div class="form-group">
+                        <label for="employee-type">Employment Type *</label>
+                        <select id="employee-type" required>
+                            <option value="Full-time">Full-time</option>
+                            <option value="Part-time">Part-time</option>
+                            <option value="Ad-hoc">Ad-hoc</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="employee-salary">Base Salary / Rate (₹) *</label>
+                        <input type="number" id="employee-salary" step="0.01" min="0" placeholder="Monthly salary" required>
+                        <span class="error-message" id="employee-salary-error"></span>
+                    </div>
+                    <div class="form-group">
+                        <label for="employee-join-date">Join Date</label>
+                        <input type="date" id="employee-join-date">
+                    </div>
+                </div>
+                <input type="hidden" id="employee-id">
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary" id="employee-submit-btn">Add Employee</button>
+                    <button type="button" class="btn btn-secondary" id="employee-cancel-btn" style="display:none;">Cancel</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Employee List -->
+        <div class="card">
+            <h3>👷 Employee List</h3>
+            <div class="table-container">
+                <table id="employee-table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Role</th>
+                            <th>Type</th>
+                            <th>Base Salary</th>
+                            <th>Join Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="employee-table-body">
+                        <tr class="no-data"><td colspan="6">No employees added yet</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Monthly Payroll -->
+        <div class="card">
+            <h3>💼 Monthly Payroll — <span id="payroll-month-display" data-month="">April 2026</span></h3>
+            <div class="table-container">
+                <table id="payroll-table">
+                    <thead>
+                        <tr>
+                            <th>Employee</th>
+                            <th>Base Salary</th>
+                            <th>Adjusted Amount</th>
+                            <th>Notes</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="payroll-table-body">
+                        <tr class="no-data"><td colspan="5">No active employees</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="payroll-total-bar">
+                <span class="payroll-total-label">Total Payroll:</span>
+                <span class="payroll-total-value" id="payroll-total">₹ 0.00</span>
+                <button class="btn btn-income" id="commit-payroll-btn">💾 Commit Payroll to Expenses</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================== P&L REPORT ===================== -->
+    <section id="pnl-view" class="tab-content" role="tabpanel">
+        <h2 class="section-title">📈 Profit &amp; Loss Report</h2>
+
+        <!-- P&L Table -->
+        <div class="card">
+            <div class="table-container">
+                <table id="pnl-table">
+                    <thead>
+                        <tr>
+                            <th>Month</th>
+                            <th>Total Income</th>
+                            <th>Total Expenses</th>
+                            <th>Net P&amp;L</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="pnl-table-body">
+                        <tr class="no-data"><td colspan="5">No data yet. Start adding income and expenses.</td></tr>
+                    </tbody>
+                    <tfoot id="pnl-table-footer"></tfoot>
+                </table>
+            </div>
+        </div>
+
+        <!-- P&L Charts -->
+        <div class="charts-grid">
+            <div class="chart-card">
+                <h4>Income by Service Type</h4>
+                <canvas id="income-service-pie"></canvas>
+            </div>
+            <div class="chart-card">
+                <h4>Expenses by Category</h4>
+                <canvas id="expense-category-pie"></canvas>
+            </div>
+            <div class="chart-card" style="grid-column: 1 / -1;">
+                <h4>Monthly Net Profit / Loss</h4>
+                <canvas id="pnl-bar-chart"></canvas>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================== SETTINGS ===================== -->
+    <section id="settings-view" class="tab-content" role="tabpanel">
+        <h2 class="section-title">⚙️ Settings</h2>
+
+        <!-- Service Types -->
+        <div class="card">
+            <h3>💰 Income Service Types</h3>
+            <div class="tags-container" id="service-type-list"></div>
+            <div class="add-item-row">
+                <input type="text" id="new-service-type" placeholder="New service type name" maxlength="50">
+                <button class="btn btn-income" id="add-service-type-btn">Add Service Type</button>
+            </div>
+            <span class="error-message" id="service-type-error"></span>
+        </div>
+
+        <!-- Expense Categories -->
+        <div class="card">
+            <h3>💸 Expense Categories</h3>
+            <div class="tags-container" id="expense-category-list"></div>
+            <div class="add-item-row">
+                <input type="text" id="new-expense-category" placeholder="New expense category name" maxlength="50">
+                <button class="btn btn-danger" id="add-expense-category-btn">Add Category</button>
+            </div>
+            <span class="error-message" id="expense-category-error"></span>
+        </div>
+
+        <!-- Employee Roles -->
+        <div class="card">
+            <h3>👷 Employee Roles</h3>
+            <div class="tags-container" id="employee-role-list"></div>
+            <div class="add-item-row">
+                <input type="text" id="new-employee-role" placeholder="New employee role name" maxlength="50">
+                <button class="btn btn-primary" id="add-employee-role-btn">Add Role</button>
+            </div>
+            <span class="error-message" id="employee-role-error"></span>
+        </div>
+
+        <!-- Data Management -->
+        <div class="card">
+            <h3>🗂️ Data Management</h3>
+            <div class="form-actions">
+                <button class="btn btn-secondary" id="export-json-btn">📥 Export JSON</button>
+                <button class="btn btn-secondary" id="export-csv-btn">📊 Export CSV</button>
+                <label for="import-file" class="btn btn-secondary" style="cursor:pointer;">📂 Import Data</label>
+                <input type="file" id="import-file" accept=".json" style="display:none;">
+                <button class="btn btn-danger" id="clear-data-btn">🗑️ Clear All Data</button>
+            </div>
+        </div>
+    </section>
+
+</div>
+
+<!-- Scripts — order matters -->
+<script src="js/utils.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/categories.js"></script>
+<script src="js/income.js"></script>
+<script src="js/expenses.js"></script>
+<script src="js/employees.js"></script>
+<script src="js/pnl.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
